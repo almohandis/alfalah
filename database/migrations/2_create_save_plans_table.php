@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('save_plans', function (Blueprint $table) {
             $table->id();
             $table->string('name');
+            $table->foreignId('folder_id')->constrained()->onDelete('cascade');
             $table->string('juz_text');
             $table->string('day_text');
             $table->string('face_text');

@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            خطط المراجعة
+            خطط المراجعة، {{ $plans->folder }}
         </h2>
     </x-slot>
     <style>
@@ -13,6 +13,18 @@
             padding: 3px;
         }
     </style>
+
+    <div class="flex mt-2">
+        @if ($errors->any())
+            <div class="bg-red-500 mx-auto my-0.5 rounded px-3 py-4">
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li class="text-white">{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+    </div>
 
     @if (session('success'))
         <div class="flex mt-2">
@@ -31,6 +43,7 @@
                             <tr>
                                 <th>م</th>
                                 <th>اسم الخطة</th>
+                                <th>المجلد</th>
                                 <th>الأجزاء</th>
                                 <th>عدد أوجه المراجعة</th>
                                 <th>أيام الحفظ في الأسبوع</th>
@@ -42,6 +55,7 @@
                                 <tr>
                                     <td>{{ $loop->iteration }}</td>
                                     <td>{{ $plan->name }}</td>
+                                    <td>{{ $plan->folder->name }}</td>
                                     <td>[
                                         @php
                                             $i = 0;
@@ -57,7 +71,8 @@
                                     <td>{{ $plan->review_faces }}</td>
                                     <td>{{ $plan->days }}</td>
                                     <td><a class="underline underline-offset-8 mx-2"
-                                            href="{{ route('edit-review-plan', ['plan' => $plan->id]) }}">تعديل</a></td>
+                                            href="{{ route('edit-review-plan', ['plan' => $plan->id]) }}">تعديل</a>
+                                    </td>
                                     <td><a class="underline underline-offset-8 mx-2"
                                             href="{{ route('print-review-plan', ['plan' => $plan->id]) }}"
                                             target="_blank">طباعة</a>

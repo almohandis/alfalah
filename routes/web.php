@@ -31,9 +31,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    // folders route
+    Route::get('/folders', [PlanController::class, 'folders'])->name('folders');
+    Route::get('/af', [PlanController::class, 'addFolder'])->name('add-folder');
+    Route::post('/cf', [PlanController::class, 'createFolder'])->name('create-folder');
+    Route::get('/ef/{folder}', [PlanController::class, 'editFolder'])->name('edit-folder');
+    Route::post('/uf/{folder}', [PlanController::class, 'updateFolder'])->name('update-folder');
+    Route::post('/df/{folder}', [PlanController::class, 'deleteFolder'])->name('delete-folder');
+
+    Route::get('/fsp', [PlanController::class, 'foldersSavePlans'])->name('folders-save-plans');
+    Route::get('/frp', [PlanController::class, 'foldersReviewPlans'])->name('folders-review-plans');
+
 
     // Save plans
-    Route::get('/save-plans', [PlanController::class, 'savePlans'])->name('save-plans');
+    Route::get('/save-plans/{folder}', [PlanController::class, 'savePlans'])->name('save-plans');
     Route::get('/asp', [PlanController::class, 'addSavePlan'])->name('add-save-plan');
     Route::post('/csp', [PlanController::class, 'createSavePlan'])->name('create-save-plan');
     Route::get('/psp/{plan}', [PlanController::class, 'printSavePlan'])->name('print-save-plan');
@@ -42,7 +53,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/dsp/{plan}', [PlanController::class, 'deleteSavePlan'])->name('delete-save-plan');
 
     // Review plans
-    Route::get('/review-plans', [PlanController::class, 'reviewPlans'])->name('review-plans');
+    Route::get('/review-plans/{folder}', [PlanController::class, 'reviewPlans'])->name('review-plans');
     Route::get('/arp', [PlanController::class, 'addReviewPlan'])->name('add-review-plan');
     Route::post('/crp', [PlanController::class, 'createReviewPlan'])->name('create-review-plan');
     Route::get('/prp/{plan}', [PlanController::class, 'printReviewPlan'])->name('print-review-plan');

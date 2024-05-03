@@ -17,7 +17,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @var string
      */
-    public const HOME = '/save-plans';
+    public const HOME = '/fsp';
 
     /**
      * Define your route model bindings, pattern filters, and other route configuration.

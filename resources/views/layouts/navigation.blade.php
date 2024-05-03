@@ -5,19 +5,19 @@
             <div class="flex">
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
-                    <a href="{{ route('save-plans') }}">
+                    <a href="{{ route('folders-save-plans') }}">
                         <x-application-logo class="block h-9 w-auto fill-current text-gray-800 dark:text-gray-200" />
                     </a>
                 </div>
 
                 <!-- Navigation Links -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('save-plans')" :active="request()->routeIs('save-plans')">
+                    <x-nav-link :href="route('folders-save-plans')" :active="request()->routeIs('folders-save-plans')">
                         خطط الحفظ
                     </x-nav-link>
                 </div>
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('review-plans')" :active="request()->routeIs('review-plans')">
+                    <x-nav-link :href="route('folders-review-plans')" :active="request()->routeIs('folders-review-plans')">
                         خطط المراجعة
                     </x-nav-link>
                 </div>
@@ -29,6 +29,16 @@
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                     <x-nav-link :href="route('add-review-plan')" :active="request()->routeIs('add-review-plan')">
                         إضافة خطة مراجعة
+                    </x-nav-link>
+                </div>
+                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                    <x-nav-link :href="route('folders')" :active="request()->routeIs('folders')">
+                        المجلدات
+                    </x-nav-link>
+                </div>
+                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                    <x-nav-link :href="route('add-folder')" :active="request()->routeIs('add-folder')">
+                        إضافة مجلد
                     </x-nav-link>
                 </div>
             </div>
@@ -90,7 +100,7 @@
     <!-- Responsive Navigation Menu -->
     <div :class="{ 'block': open, 'hidden': !open }" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('save-plans')" :active="request()->routeIs('save-plans')">
+            <x-responsive-nav-link :href="route('folders-save-plans')" :active="request()->routeIs('folders-save-plans')">
                 خطط الحفظ
             </x-responsive-nav-link>
         </div>

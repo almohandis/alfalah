@@ -11,6 +11,7 @@ class ReviewPlan extends Model
 
     protected $fillable = [
         'name',
+        'folder_id',
         'juz_text',
         'day_text',
         'face_text',
@@ -21,5 +22,9 @@ class ReviewPlan extends Model
     public function juzs()
     {
         return $this->belongsToMany(Juz::class);
+    }
+    public function folder()
+    {
+        return $this->belongsTo(Folder::class);
     }
 }

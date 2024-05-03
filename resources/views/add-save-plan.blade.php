@@ -35,6 +35,15 @@
                         @csrf
                         <div>اسم الخطة على الموقع: <input type="text" name="name" required></div>
                         <div>اسم الخطة في الملف: <input type="text" name="juz_text" required></div>
+                        @if ($folders->isNotEmpty())
+                            <div>المجلد:
+                                <select name="folder_id" required>
+                                    @foreach ($folders as $folder)
+                                        <option value="{{ $folder->id }}">{{ $folder->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        @endif
                         <div>عدد الأيام في الملف: <input type="text" name="day_text" required></div>
                         <div>المحفوظ الأسبوعي في الملف: <input type="text" name="face_text" required></div>
                         <div>اتجاه الحفظ:

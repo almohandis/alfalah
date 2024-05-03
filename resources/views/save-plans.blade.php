@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            خطط الحفظ
+            خطط الحفظ، {{ $plans->folder }}
         </h2>
     </x-slot>
     <style>
@@ -13,6 +13,18 @@
             padding: 3px;
         }
     </style>
+
+    <div class="flex mt-2">
+        @if ($errors->any())
+            <div class="bg-red-500 mx-auto my-0.5 rounded px-3 py-4">
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li class="text-white">{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+    </div>
 
     @if (session('success'))
         <div class="flex mt-2">
@@ -54,7 +66,8 @@
                                     <td><a class="underline underline-offset-8 mx-2"
                                             href="{{ route('edit-save-plan', ['plan' => $plan->id]) }}">تعديل</a></td>
                                     <td><a class="underline underline-offset-8 mx-2"
-                                            href="{{ route('print-save-plan', ['plan' => $plan->id]) }}" target="_blank">طباعة</a></td>
+                                            href="{{ route('print-save-plan', ['plan' => $plan->id]) }}"
+                                            target="_blank">طباعة</a></td>
                                     <td class="flex">
                                         <form action="{{ route('delete-save-plan', ['plan' => $plan->id]) }}"
                                             method="POST">

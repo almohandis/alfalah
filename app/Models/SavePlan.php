@@ -11,6 +11,7 @@ class SavePlan extends Model
 
     protected $fillable = [
         'name',
+        'folder_id',
         'juz_text',
         'day_text',
         'face_text',
@@ -21,4 +22,9 @@ class SavePlan extends Model
         'days',
         'is_same',
     ];
+    // has one folder
+    public function folder()
+    {
+        return $this->belongsTo(Folder::class);
+    }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Folder;
 use App\Models\Juz;
 use App\Models\Part;
 use App\Models\ReviewPlan;
@@ -11,22 +12,92 @@ use Illuminate\Http\Request;
 
 class PlanController extends Controller
 {
-    // Save plans
-    public function savePlans()
+    // Folders
+    public function folders()
     {
-        $plans = SavePlan::get();
+        $folders = Folder::get();
+        return view('folders', [
+            'folders'   => $folders,
+        ]);
+    }
+    public function foldersSavePlans()
+    {
+        $folders = Folder::whereHas('savePlans')->get();
+
+        return view('folders-save-plans', [
+            'folders'   => $folders,
+        ]);
+    }
+    public function foldersReviewPlans()
+    {
+        $folders = Folder::whereHas('reviewPlans')->get();
+
+        return view('folders-review-plans', [
+            'folders'   => $folders,
+        ]);
+    }
+
+    public function addFolder()
+    {
+        return view('add-folder');
+    }
+    public function createFolder(Request $request)
+    {
+        $request->validate([
+            'name'  => 'required',
+        ]);
+        Folder::create([
+            'name'  => $request->name,
+        ]);
+        return redirect()->back()->withSuccess('تم إضافة المجلد بنجاح');
+    }
+    public function editFolder(Folder $folder)
+    {
+        return view('edit-folder', [
+            'folder'    => $folder,
+        ]);
+    }
+    public function updateFolder(Request $request, Folder $folder)
+    {
+        $request->validate([
+            'name'  => 'required',
+        ]);
+        $folder->update([
+            'name'  => $request->name,
+        ]);
+        return redirect()->back()->withSuccess('تم تعديل المجلد بنجاح');
+    }
+    public function deleteFolder(Folder $folder)
+    {
+        if ($folder->savePlans->count() == 0 && $folder->reviewPlans->count() == 0) {
+            $folder->delete();
+            return redirect()->back()->withSuccess('تم حذف المجلد بنجاح');
+        }
+        return redirect()->back()->withErrors('لا يمكن حذف المجلد لأنه مرتبط بخطط');
+    }
+
+    // Save plans
+    public function savePlans($folder_id)
+    {
+        $plans = SavePlan::where('folder_id', $folder_id)->get();
+        $plans->folder = Folder::find($folder_id)->name;
         return view('save-plans', [
             'plans' =>  $plans,
         ]);
     }
     public function addSavePlan()
     {
-        return view('add-save-plan');
+        // get folders to select from
+        $folders = Folder::get();
+        return view('add-save-plan', [
+            'folders'   => $folders,
+        ]);
     }
     public function createSavePlan(Request $request)
     {
         $request->validate([
             'name' => 'required',
+            'folder_id' => 'required', // 'folder_id' => 'required|exists:folders,id
             'juz_text'  =>  'required',
             'day_text'  =>  'required',
             'face_text' =>  'required',
@@ -45,6 +116,7 @@ class PlanController extends Controller
         }
         SavePlan::create([
             'name'  => $request->name,
+            'folder_id' => $request->folder_id,
             'juz_text'  => $request->juz_text,
             'day_text'  => $request->day_text,
             'face_text' => $request->face_text,
@@ -88,14 +160,17 @@ class PlanController extends Controller
     }
     public function editSavePlan(SavePlan $plan)
     {
+        $folders = Folder::get();
         return view('edit-save-plan', [
             'plan' => $plan,
+            'folders'   => $folders,
         ]);
     }
     public function updateSavePlan(Request $request, SavePlan $plan)
     {
         $request->validate([
             'name' => 'required',
+            'folder_id' => 'required', // 'folder_id' => 'required|exists:folders,id
             'juz_text'  =>  'required',
             'day_text'  =>  'required',
             'face_text' =>  'required',
@@ -115,6 +190,7 @@ class PlanController extends Controller
         // return $request;
         $plan->update([
             'name'  => $request->name,
+            'folder_id' => $request->folder_id,
             'juz_text'  => $request->juz_text,
             'day_text'  => $request->day_text,
             'face_text' => $request->face_text,
@@ -133,9 +209,10 @@ class PlanController extends Controller
         return redirect()->back()->withSuccess('تم حذف الخطة بنجاح');
     }
     // Review plans
-    public function reviewPlans()
+    public function reviewPlans($folder_id)
     {
-        $plans = ReviewPlan::get();
+        $plans = ReviewPlan::where('folder_id', $folder_id)->get();
+        $plans->folder = Folder::find($folder_id)->name;
         // return $plans[1]->juzs[0]->id;
         return view('review-plans', [
             'plans' =>  $plans,
@@ -143,15 +220,18 @@ class PlanController extends Controller
     }
     public function addReviewPlan()
     {
+        $folders = Folder::get();
         $juzs = Juz::get();
         return view('add-review-plan', [
             'juzs'  => $juzs,
+            'folders'   => $folders,
         ]);
     }
     public function createReviewPlan(Request $request)
     {
         $request->validate([
             'name' => 'required',
+            'folder_id' => 'required', // 'folder_id' => 'required|exists:folders,id
             'juz_text'  =>  'required',
             'day_text'  =>  'required',
             'face_text' =>  'required',
@@ -161,6 +241,7 @@ class PlanController extends Controller
         ]);
         $plan = ReviewPlan::create([
             'name'  => $request->name,
+            'folder_id' => $request->folder_id,
             'juz_text'  => $request->juz_text,
             'day_text'  => $request->day_text,
             'face_text' => $request->face_text,
@@ -195,16 +276,19 @@ class PlanController extends Controller
     }
     public function editReviewPlan(ReviewPlan $plan)
     {
+        $folders = Folder::get();
         $juzs = Juz::get();
         return view('edit-review-plan', [
             'plan'  => $plan,
             'juzs'  => $juzs,
+            'folders'   => $folders,
         ]);
     }
     public function updateReviewPlan(Request $request, ReviewPlan $plan)
     {
         $request->validate([
             'name' => 'required',
+            'folder_id' => 'required', // 'folder_id' => 'required|exists:folders,id
             'juz_text'  =>  'required',
             'day_text'  =>  'required',
             'face_text' =>  'required',
@@ -214,6 +298,7 @@ class PlanController extends Controller
         ]);
         $plan->update([
             'name'  => $request->name,
+            'folder_id' => $request->folder_id,
             'juz_text'  => $request->juz_text,
             'day_text'  => $request->day_text,
             'face_text' => $request->face_text,

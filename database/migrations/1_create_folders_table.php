@@ -11,14 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('review_plans', function (Blueprint $table) {
+        Schema::create('folders', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->string('juz_text');
-            $table->string('day_text');
-            $table->string('face_text');
-            $table->double('review_faces');
-            $table->tinyInteger('days');
             $table->timestamps();
         });
     }
@@ -28,6 +23,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('review_plans');
+        Schema::dropIfExists('folders');
     }
 };

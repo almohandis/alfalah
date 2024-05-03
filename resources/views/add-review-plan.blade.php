@@ -35,9 +35,18 @@
                         @csrf
                         <div>اسم الخطة على الموقع: <input type="text" name="name" required></div>
                         <div>اسم الخطة في الملف: <input type="text" name="juz_text" required></div>
-                        <div>عدد الأيام في الملف: <input type="text" name="day_text" required></div>
-                        <div>المراجعة الأسبوعية في الملف: <input type="text" name="face_text" required></div>
-                        <div>الأجزاء</div>
+                        @if ($folders->isNotEmpty())
+                            <div>المجلد:
+                                <select name="folder_id" required>
+                                    @foreach ($folders as $folder)
+                                        <option value="{{ $folder->id }}">{{ $folder->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div>عدد الأيام في الملف: <input type="text" name="day_text" required></div>
+                            <div>المراجعة الأسبوعية في الملف: <input type="text" name="face_text" required></div>
+                            <div>الأجزاء</div>
+                        @endif
 
                         @for ($i = 0; $i < 6; $i++)
                             <div class="flex">
