@@ -43,6 +43,7 @@
                             <tr>
                                 <th>م</th>
                                 <th>اسم المجلد</th>
+                                <th>نوع المجلد</th>
                                 <th>تعديل</th>
                                 <th>حذف</th>
                             </tr>
@@ -50,6 +51,11 @@
                                 <tr>
                                     <td>{{ $loop->iteration }}</td>
                                     <td>{{ $folder->name }}</td>
+                                    @if ($folder->type == 1)
+                                        <td>مراجعة</td>
+                                    @else
+                                        <td>حفظ</td>
+                                    @endif
                                     <td><a class="underline underline-offset-8 mx-2"
                                             href="{{ route('edit-folder', ['folder' => $folder->id]) }}">تعديل</a></td>
                                     <td class="flex">

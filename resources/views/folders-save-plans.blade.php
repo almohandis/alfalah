@@ -44,15 +44,14 @@
                             <tr>
                                 <th>م</th>
                                 <th>اسم المجلد</th>
-                                <th>عرض خطط الحفظ</th>
+                                <th>خطط الحفظ</th>
                             </tr>
                             @foreach ($folders as $folder)
                                 <tr>
                                     <td>{{ $loop->iteration }}</td>
                                     <td>{{ $folder->name }}</td>
                                     <td><a class="underline underline-offset-8 mx-2"
-                                            href="{{ route('save-plans', ['folder' => $folder->id]) }}">عرض خطط
-                                            الحفظ</a></td>
+                                            href="{{ route('save-plans', ['folder' => $folder->id]) }}">عرض</a></td>
                                 </tr>
                             @endforeach
                         </table>

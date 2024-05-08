@@ -14,6 +14,8 @@ return new class extends Migration
         Schema::create('folders', function (Blueprint $table) {
             $table->id();
             $table->string('name');
+            // 0 - save plans, 1 - review plans
+            $table->tinyInteger('type')->default(0);
             $table->timestamps();
         });
     }

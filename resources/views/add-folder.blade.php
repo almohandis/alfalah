@@ -34,6 +34,11 @@
                     <form action="{{ route('create-folder') }}" method="POST">
                         @csrf
                         <div>اسم المجلد: <input type="text" name="name" required></div>
+                        <div>نوع المجلد: <select name="type" required>
+                                <option value="0">حفظ</option>
+                                <option value="1">مراجعة</option>
+                            </select>
+                        </div>
                         <div style="margin-top: 5px">
                             <input type="submit" value="إضافة المجلد">
                         </div>

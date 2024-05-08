@@ -9,7 +9,10 @@ class Folder extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name'];
+    protected $fillable = [
+        'name',
+        'type',
+    ];
 
     // has many save plans
     public function savePlans()

@@ -35,6 +35,11 @@
                         @csrf
                         <div>اسم المجلد: <input type="text" name="name" value="{{ $folder->name }}" required>
                         </div>
+                        <div>نوع المجلد: <select name="type" required>
+                                <option value="0" @selected($folder->type == 0)>حفظ</option>
+                                <option value="1" @selected($folder->type == 1)>مراجعة</option>
+                            </select>
+                        </div>
                         <div style="margin-top: 5px">
                             <input type="submit" value="حفظ التعديلات">
                         </div>

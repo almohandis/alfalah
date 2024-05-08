@@ -22,7 +22,8 @@ class PlanController extends Controller
     }
     public function foldersSavePlans()
     {
-        $folders = Folder::whereHas('savePlans')->get();
+        // whereHas('savePlans')->
+        $folders = Folder::where('type', 0)->get();
 
         return view('folders-save-plans', [
             'folders'   => $folders,
@@ -30,7 +31,8 @@ class PlanController extends Controller
     }
     public function foldersReviewPlans()
     {
-        $folders = Folder::whereHas('reviewPlans')->get();
+        // whereHas('reviewPlans')->
+        $folders = Folder::where('type', 1)->get();
 
         return view('folders-review-plans', [
             'folders'   => $folders,
@@ -45,9 +47,11 @@ class PlanController extends Controller
     {
         $request->validate([
             'name'  => 'required',
+            'type'  => 'required',
         ]);
         Folder::create([
             'name'  => $request->name,
+            'type'  => $request->type,
         ]);
         return redirect()->back()->withSuccess('تم إضافة المجلد بنجاح');
     }
@@ -61,9 +65,16 @@ class PlanController extends Controller
     {
         $request->validate([
             'name'  => 'required',
+            'type'  => 'required',
         ]);
+        if ($folder->type == 0 && $request->type == 1 && $folder->savePlans->count() > 0) {
+            return redirect()->back()->withErrors('لا يمكن تحويل المجلد من حفظ إلى مراجعة لأن هذا المجلد يحتوي على خطط حفظ');
+        } else if ($folder->type == 1 && $request->type == 0 && $folder->reviewPlans->count() > 0) {
+            return redirect()->back()->withErrors('لا يمكن تحويل المجلد من مراجعة إلى حفظ لأن هذا المجلد يحتوي على خطط مراجعة');
+        }
         $folder->update([
             'name'  => $request->name,
+            'type'  => $request->type,
         ]);
         return redirect()->back()->withSuccess('تم تعديل المجلد بنجاح');
     }
@@ -79,6 +90,7 @@ class PlanController extends Controller
     // Save plans
     public function savePlans($folder_id)
     {
+        // check if the folder has save plans
         $plans = SavePlan::where('folder_id', $folder_id)->get();
         $plans->folder = Folder::find($folder_id)->name;
         return view('save-plans', [
@@ -88,7 +100,7 @@ class PlanController extends Controller
     public function addSavePlan()
     {
         // get folders to select from
-        $folders = Folder::get();
+        $folders = Folder::where('type', 0)->get();
         return view('add-save-plan', [
             'folders'   => $folders,
         ]);
@@ -160,7 +172,7 @@ class PlanController extends Controller
     }
     public function editSavePlan(SavePlan $plan)
     {
-        $folders = Folder::get();
+        $folders = Folder::where('type', 0)->get();
         return view('edit-save-plan', [
             'plan' => $plan,
             'folders'   => $folders,
@@ -170,6 +182,7 @@ class PlanController extends Controller
     {
         $request->validate([
             'name' => 'required',
+            // folder has to be of type 0
             'folder_id' => 'required', // 'folder_id' => 'required|exists:folders,id
             'juz_text'  =>  'required',
             'day_text'  =>  'required',
@@ -220,7 +233,7 @@ class PlanController extends Controller
     }
     public function addReviewPlan()
     {
-        $folders = Folder::get();
+        $folders = Folder::where('type', 1)->get();
         $juzs = Juz::get();
         return view('add-review-plan', [
             'juzs'  => $juzs,
@@ -276,7 +289,7 @@ class PlanController extends Controller
     }
     public function editReviewPlan(ReviewPlan $plan)
     {
-        $folders = Folder::get();
+        $folders = Folder::where('type', 1)->get();
         $juzs = Juz::get();
         return view('edit-review-plan', [
             'plan'  => $plan,
