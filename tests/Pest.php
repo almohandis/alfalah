@@ -42,7 +42,15 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+function seedQuran(): void
 {
-    // ..
+    test()->seed([\Database\Seeders\PartSeeder::class, \Database\Seeders\JuzSeeder::class]);
+}
+
+function signIn(): \App\Models\User
+{
+    $user = \App\Models\User::factory()->create();
+    test()->actingAs($user);
+
+    return $user;
 }
