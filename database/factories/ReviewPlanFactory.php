@@ -17,7 +17,14 @@ class ReviewPlanFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'name' => fake()->words(3, true),
+            'folder_id' => \App\Models\Folder::factory()->review(),
+            'juz_text' => 'الأجزاء',
+            'day_text' => 'الأيام',
+            'face_text' => 'الأوجه',
+            'type' => 0,
+            'review_faces' => 1,
+            'days' => 5,
         ];
     }
 }

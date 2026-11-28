@@ -22,6 +22,11 @@ class SavePlan extends Model
         'days',
         'is_same',
     ];
+    public function juzs()
+    {
+        return $this->belongsToMany(Juz::class, 'juz_save_plan');
+    }
+
     // has one folder
     public function folder()
     {
