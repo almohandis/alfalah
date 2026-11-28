@@ -46,6 +46,7 @@
     @layer components {
         .card { @apply rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900; }
         .input { @apply block w-full rounded-xl border-slate-300 bg-white px-3.5 py-2.5 text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-brand-500 focus:ring-brand-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500; }
+        [dir="rtl"] select.input { background-position: left 0.75rem center; padding-left: 2.5rem; padding-right: 0.875rem; }
         .label { @apply mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300; }
         .hint { @apply mt-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400; }
         .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-slate-900; }

@@ -1,99 +1,81 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            خطط المراجعة، {{ $plans->folder }}
-        </h2>
-    </x-slot>
-    <style>
-        table,
-        th,
-        td {
-            border: 1px solid #504646;
-            text-align: center;
-            padding: 3px;
-        }
-    </style>
+    <x-page-header title="خطط المراجعة" :subtitle="'المجلد: ' . $plans->folder">
+        <x-slot name="actions">
+            <a href="{{ route('folders-review-plans') }}" class="btn-ghost">رجوع للمجلدات</a>
+            <a href="{{ route('add-review-plan') }}" class="btn-primary">+ إضافة خطة مراجعة</a>
+        </x-slot>
+    </x-page-header>
 
-    <div class="flex mt-2">
-        @if ($errors->any())
-            <div class="bg-red-500 mx-auto my-0.5 rounded px-3 py-4">
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li class="text-white">{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-    </div>
+    @php
+        $scopeOf = function ($plan) use ($surahs) {
+            if ($plan->type === \App\Models\ReviewPlan::TYPE_SURAH) {
+                return ['السور', $plan->surahRows->sortBy('surah')->map(fn ($row) => $surahs[$row->surah] ?? $row->surah)->implode('، ')];
+            }
+            return ['الأجزاء', $plan->juzs->pluck('id')->sort()->implode('، ')];
+        };
+    @endphp
 
-    @if (session('success'))
-        <div class="flex mt-2">
-            <div class="bg-green-900 mx-auto my-0.5 rounded px-3 py-4">
-                <p class="text-white">{{ session('success') }}</p>
-            </div>
+    @if ($plans->isNotEmpty())
+        {{-- Mobile: cards --}}
+        <div class="grid gap-4 md:hidden">
+            @foreach ($plans as $plan)
+                @php [$scopeLabel, $scopeValue] = $scopeOf($plan); @endphp
+                <article class="card p-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <h2 class="font-bold text-slate-900 dark:text-white">{{ $plan->name }}</h2>
+                        <span class="badge shrink-0 bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">{{ $plan->type === 1 ? 'حسب السور' : 'حسب الأجزاء' }}</span>
+                    </div>
+                    <dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                        <div class="col-span-2"><dt class="text-slate-500 dark:text-slate-400">{{ $scopeLabel }}</dt><dd class="font-medium">{{ $scopeValue }}</dd></div>
+                        <div><dt class="text-slate-500 dark:text-slate-400">أوجه المراجعة</dt><dd class="font-medium">{{ $plan->review_faces }}</dd></div>
+                        <div><dt class="text-slate-500 dark:text-slate-400">أيام الأسبوع</dt><dd class="font-medium">{{ $plan->days }}</dd></div>
+                    </dl>
+                    <x-plan-actions class="mt-4 border-t border-slate-100 pt-3 dark:border-slate-800"
+                        :print="route('print-review-plan', ['plan' => $plan->id])"
+                        :edit="route('edit-review-plan', ['plan' => $plan->id])"
+                        :delete="route('delete-review-plan', ['plan' => $plan->id])" />
+                </article>
+            @endforeach
         </div>
-    @endif
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900 dark:text-gray-100">
-                    @if ($plans->isNotEmpty())
-                        <table>
+        {{-- Desktop: table --}}
+        <div class="card hidden overflow-hidden md:block">
+            <div class="overflow-x-auto">
+                <table class="table-base">
+                    <thead>
+                        <tr>
+                            <th>م</th>
+                            <th>اسم الخطة</th>
+                            <th>طريقة المراجعة</th>
+                            <th>النطاق</th>
+                            <th>أوجه المراجعة</th>
+                            <th>أيام الأسبوع</th>
+                            <th class="text-end">إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($plans as $plan)
+                            @php [$scopeLabel, $scopeValue] = $scopeOf($plan); @endphp
                             <tr>
-                                <th>م</th>
-                                <th>اسم الخطة</th>
-                                <th>المجلد</th>
-                                <th>الأجزاء</th>
-                                <th>عدد أوجه المراجعة</th>
-                                <th>أيام الحفظ في الأسبوع</th>
-                                <th>تعديل</th>
-                                <th>طباعة</th>
-                                <th>حذف</th>
+                                <td class="text-slate-400">{{ $loop->iteration }}</td>
+                                <td class="font-bold text-slate-900 dark:text-white">{{ $plan->name }}</td>
+                                <td class="whitespace-nowrap">{{ $plan->type === 1 ? 'حسب السور' : 'حسب الأجزاء' }}</td>
+                                <td class="max-w-xs">{{ $scopeValue }}</td>
+                                <td>{{ $plan->review_faces }}</td>
+                                <td>{{ $plan->days }}</td>
+                                <td>
+                                    <x-plan-actions class="justify-end"
+                                        :print="route('print-review-plan', ['plan' => $plan->id])"
+                                        :edit="route('edit-review-plan', ['plan' => $plan->id])"
+                                        :delete="route('delete-review-plan', ['plan' => $plan->id])" />
+                                </td>
                             </tr>
-                            @foreach ($plans as $plan)
-                                <tr>
-                                    <td>{{ $loop->iteration }}</td>
-                                    <td>{{ $plan->name }}</td>
-                                    <td>{{ $plan->folder->name }}</td>
-                                    <td>[
-                                        @php
-                                            $i = 0;
-                                        @endphp
-                                        @for ($i = 0; $i < count($plan->juzs) - 1; $i++)
-                                            {{ $plan->juzs[$i]->id }},
-                                        @endfor
-                                        @php
-                                            $last_juz = $plan->juzs[$i]->id;
-                                        @endphp
-                                        {{ $last_juz }}]
-                                    </td>
-                                    <td>{{ $plan->review_faces }}</td>
-                                    <td>{{ $plan->days }}</td>
-                                    <td><a class="underline underline-offset-8 mx-2"
-                                            href="{{ route('edit-review-plan', ['plan' => $plan->id]) }}">تعديل</a>
-                                    </td>
-                                    <td><a class="underline underline-offset-8 mx-2"
-                                            href="{{ route('print-review-plan', ['plan' => $plan->id]) }}"
-                                            target="_blank">طباعة</a>
-                                    </td>
-                                    <td class="flex">
-                                        <form action="{{ route('delete-review-plan', ['plan' => $plan->id]) }}"
-                                            method="POST">
-                                            <input type="submit" class="bg-red-500 py-1 px-4 rounded mx-2"
-                                                style="background-color: #ef4444 !important; cursor: pointer"
-                                                value="حذف">
-                                            @csrf
-                                        </form>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </table>
-                    @else
-                        <div>لا توجد خطط قرآنية</div>
-                    @endif
-                </div>
+                        @endforeach
+                    </tbody>
+                </table>
             </div>
         </div>
-    </div>
+    @else
+        <x-empty-state message="لا توجد خطط قرآنية" :action="route('add-review-plan')" action-label="إضافة خطة مراجعة" />
+    @endif
 </x-app-layout>

@@ -107,7 +107,7 @@
 
     <div class="flex mt-10">
         <div class="flex flex-col w-1/2">
-            <div class="arabic">الأجزاء : {{ $plan->juz_text }}</div>
+            <div class="arabic">{{ $plan->type == 1 ? 'السور' : 'الأجزاء' }} : {{ $plan->juz_text }}</div>
             <div class="arabic">عدد أيام المراجعة : {{ $plan->day_text }}</div>
             <div class="arabic">أوجه المراجعة الأسبوعية : {{ $plan->face_text }}</div>
         </div>

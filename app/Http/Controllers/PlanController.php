@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Folder;
 use App\Models\Juz;
-use App\Models\Part;
 use App\Models\ReviewPlan;
 use App\Models\SavePlan;
 use App\Services\PlanParts;
@@ -221,11 +220,11 @@ class PlanController extends Controller
     // Review plans
     public function reviewPlans($folder_id)
     {
-        $plans = ReviewPlan::where('folder_id', $folder_id)->get();
+        $plans = ReviewPlan::with(['juzs', 'surahRows'])->where('folder_id', $folder_id)->get();
         $plans->folder = Folder::find($folder_id)->name;
-        // return $plans[1]->juzs[0]->id;
         return view('review-plans', [
             'plans' =>  $plans,
+            'surahs' => $this->planParts->surahs(),
         ]);
     }
     public function addReviewPlan()
@@ -235,40 +234,20 @@ class PlanController extends Controller
         return view('add-review-plan', [
             'juzs'  => $juzs,
             'folders'   => $folders,
+            'surahs' => $this->planParts->surahs(),
         ]);
     }
     public function createReviewPlan(Request $request)
     {
-        $request->validate([
-            'name' => 'required',
-            'folder_id' => 'required', // 'folder_id' => 'required|exists:folders,id
-            'juz_text'  =>  'required',
-            'day_text'  =>  'required',
-            'face_text' =>  'required',
-            'review_faces' => 'required',
-            'days'  => 'required',
-            'juzs'  => 'required',
-        ]);
-        $plan = ReviewPlan::create([
-            'name'  => $request->name,
-            'folder_id' => $request->folder_id,
-            'juz_text'  => $request->juz_text,
-            'day_text'  => $request->day_text,
-            'face_text' => $request->face_text,
-            'review_faces'    => $request->review_faces,
-            'days'  => $request->days,
-        ]);
-
-        foreach ($request->juzs as $juz) {
-            $plan->juzs()->attach($juz);
-        }
+        $data = $this->validateReviewPlan($request);
+        $plan = ReviewPlan::create($data['attributes']);
+        $this->syncReviewScope($plan, $data);
 
         return redirect()->back()->withSuccess('تم إضافة الخطة بنجاح');
     }
     public function printReviewPlan(ReviewPlan $plan)
     {
-        $juzs = $plan->juzs->pluck('id');
-        $parts = Part::whereIn('juz', $juzs)->get();
+        $parts = $this->planParts->reviewPlanParts($plan);
 
         $number_of_parts = $parts->count();
         $number_of_actual_parts = ceil($number_of_parts / ($plan->review_faces * 2));
@@ -292,35 +271,14 @@ class PlanController extends Controller
             'plan'  => $plan,
             'juzs'  => $juzs,
             'folders'   => $folders,
+            'surahs' => $this->planParts->surahs(),
         ]);
     }
     public function updateReviewPlan(Request $request, ReviewPlan $plan)
     {
-        $request->validate([
-            'name' => 'required',
-            'folder_id' => 'required', // 'folder_id' => 'required|exists:folders,id
-            'juz_text'  =>  'required',
-            'day_text'  =>  'required',
-            'face_text' =>  'required',
-            'review_faces' => 'required',
-            'days'  => 'required',
-            'juzs'  => 'required',
-        ]);
-        $plan->update([
-            'name'  => $request->name,
-            'folder_id' => $request->folder_id,
-            'juz_text'  => $request->juz_text,
-            'day_text'  => $request->day_text,
-            'face_text' => $request->face_text,
-            'review_faces'    => $request->review_faces,
-            'days'  => $request->days,
-        ]);
-
-        $plan->juzs()->detach();
-
-        foreach ($request->juzs as $juz) {
-            $plan->juzs()->attach($juz);
-        }
+        $data = $this->validateReviewPlan($request);
+        $plan->update($data['attributes']);
+        $this->syncReviewScope($plan, $data);
 
         return redirect()->back()->withSuccess('تم تعديل الخطة بنجاح');
     }
@@ -328,5 +286,62 @@ class PlanController extends Controller
     {
         $plan->delete();
         return redirect()->back()->withSuccess('تم حذف الخطة بنجاح');
+    }
+
+    /**
+     * @return array{attributes: array, type: int, juzs: array<int>, surahs: array<int>}
+     */
+    private function validateReviewPlan(Request $request): array
+    {
+        $request->validate([
+            'name' => 'required',
+            'folder_id' => 'required',
+            'juz_text'  =>  'required',
+            'day_text'  =>  'required',
+            'face_text' =>  'required',
+            'type' => 'required|in:0,1',
+            'juzs'  => 'nullable|required_if:type,0|array',
+            'juzs.*' => 'integer|between:1,30|distinct',
+            'surahs' => 'nullable|required_if:type,1|array',
+            'surahs.*' => 'integer|between:1,114|distinct',
+            'review_faces' => 'required',
+            'days'  => 'required',
+        ], [
+            'juzs.required_if' => 'اختر جزءًا واحدًا على الأقل',
+            'surahs.required_if' => 'اختر سورة واحدة على الأقل',
+        ]);
+
+        $type = (int) $request->type;
+
+        return [
+            'attributes' => [
+                'name'  => $request->name,
+                'folder_id' => $request->folder_id,
+                'juz_text'  => $request->juz_text,
+                'day_text'  => $request->day_text,
+                'face_text' => $request->face_text,
+                'type' => $type,
+                'review_faces'    => $request->review_faces,
+                'days'  => $request->days,
+            ],
+            'type' => $type,
+            'juzs' => array_map('intval', (array) $request->juzs),
+            'surahs' => array_map('intval', (array) $request->surahs),
+        ];
+    }
+
+    /**
+     * Keep only the active type's selection on a review plan.
+     */
+    private function syncReviewScope(ReviewPlan $plan, array $data): void
+    {
+        if ($data['type'] === ReviewPlan::TYPE_SURAH) {
+            $plan->juzs()->detach();
+            $plan->surahRows()->delete();
+            $plan->surahRows()->createMany(array_map(fn ($surah) => ['surah' => $surah], $data['surahs']));
+        } else {
+            $plan->juzs()->sync($data['juzs']);
+            $plan->surahRows()->delete();
+        }
     }
 }
