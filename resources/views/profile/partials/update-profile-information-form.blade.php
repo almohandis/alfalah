@@ -1,10 +1,10 @@
 <section>
     <header>
-        <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">
             {{ __('بيانات الملف الشخصي') }}
         </h2>
 
-        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
             {{ __('يمكنك تحديث اسمك وبريدك الإلكتروني من هنا') }}
         </p>
     </header>
@@ -37,7 +37,7 @@
 
             @if (session('status') === 'profile-updated')
                 <p x-data="{ show: true }" x-show="show" x-transition x-init="setTimeout(() => show = false, 2000)"
-                    class="text-sm text-gray-600 dark:text-gray-400">{{ __('تم تحديث ملفك الشخصي') }}</p>
+                    class="text-sm text-slate-500 dark:text-slate-400">{{ __('تم تحديث ملفك الشخصي') }}</p>
             @endif
         </div>
     </form>

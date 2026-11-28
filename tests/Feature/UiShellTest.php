@@ -40,3 +40,16 @@ it('keeps input when a folder type change is refused', function () {
         ->assertSessionHasErrors()
         ->assertSessionHasInput('name', 'اسم جديد');
 });
+
+it('renders login and profile pages in the new shell', function () {
+    $this->get('/')->assertOk()
+        ->assertSee('تسجيل الدخول')
+        ->assertSee('data-testid="theme-toggle"', false)
+        ->assertSee('class="btn-primary w-full"', false);
+
+    signIn();
+    $this->get(route('profile.edit'))->assertOk()
+        ->assertSee('data-testid="theme-toggle"', false)
+        ->assertSee('الملف الشخصي')
+        ->assertDontSee('bg-gray-800', false);
+});
