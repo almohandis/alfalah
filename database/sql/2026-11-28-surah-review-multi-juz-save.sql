@@ -26,10 +26,10 @@
 -- يجب ألا تظهر أي نتائج
 SELECT `id`, `juz` FROM `save_plans` WHERE `juz` NOT IN (SELECT `id` FROM `juzs`);
 
--- Every row must show ENGINE = InnoDB (needed for the new foreign keys).
--- يجب أن يكون المحرك InnoDB لكل الجداول
-SELECT `TABLE_NAME`, `ENGINE` FROM `information_schema`.`TABLES`
-WHERE `TABLE_SCHEMA` = DATABASE() AND `TABLE_NAME` IN ('review_plans', 'save_plans', 'juzs');
+-- Must return 3 rows, and the `Engine` column must be InnoDB on each (needed for the new foreign keys).
+-- (Alternative: the database's "Structure" tab in phpMyAdmin shows the engine in the "Type" column.)
+-- يجب أن تظهر ٣ صفوف وقيمة Engine في كل منها InnoDB
+SHOW TABLE STATUS WHERE `Name` IN ('review_plans', 'save_plans', 'juzs');
 -- =====================================================================
 
 
