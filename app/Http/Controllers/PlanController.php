@@ -7,11 +7,16 @@ use App\Models\Juz;
 use App\Models\Part;
 use App\Models\ReviewPlan;
 use App\Models\SavePlan;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Services\PlanParts;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class PlanController extends Controller
 {
+    public function __construct(private PlanParts $planParts)
+    {
+    }
+
     // Folders
     public function folders()
     {
@@ -90,8 +95,7 @@ class PlanController extends Controller
     // Save plans
     public function savePlans($folder_id)
     {
-        // check if the folder has save plans
-        $plans = SavePlan::where('folder_id', $folder_id)->get();
+        $plans = SavePlan::with('juzs')->where('folder_id', $folder_id)->get();
         $plans->folder = Folder::find($folder_id)->name;
         return view('save-plans', [
             'plans' =>  $plans,
@@ -107,49 +111,17 @@ class PlanController extends Controller
     }
     public function createSavePlan(Request $request)
     {
-        $request->validate([
-            'name' => 'required',
-            'folder_id' => 'required', // 'folder_id' => 'required|exists:folders,id
-            'juz_text'  =>  'required',
-            'day_text'  =>  'required',
-            'face_text' =>  'required',
-            'direction' => 'required',
-            'juz'   => 'required',
-            'save_faces' => 'required',
-            'days'  => 'required',
-        ]);
-        if ($request->confirm_faces) {
-            $request->validate([
-                'confirm_faces' => 'required',
-            ]);
-            if ($request->confirm_faces < $request->save_faces) {
-                return redirect()->back()->withErrors('أوجه التثبيت يجب أن تكون أكبر من أو تساوي أوجه الحفظ');
-            }
+        $data = $this->validateSavePlan($request);
+        if ($data instanceof RedirectResponse) {
+            return $data;
         }
-        SavePlan::create([
-            'name'  => $request->name,
-            'folder_id' => $request->folder_id,
-            'juz_text'  => $request->juz_text,
-            'day_text'  => $request->day_text,
-            'face_text' => $request->face_text,
-            'direction' => $request->direction,
-            'juz'   => $request->juz,
-            'save_faces'    => $request->save_faces,
-            'confirm_faces' => $request->confirm_faces,
-            'days'  => $request->days,
-            'is_same'   => $request->is_same ?? 0,
-        ]);
+        $plan = SavePlan::create($data['attributes']);
+        $plan->juzs()->sync($data['juzs']);
         return redirect()->back()->withSuccess('تم إضافة الخطة بنجاح');
     }
     public function printSavePlan(SavePlan $plan)
     {
-        $parts = Part::where('juz', $plan->juz);
-        if (!$plan->direction) {
-            $parts = $parts->orderBy('rank', 'desc')->get();
-            // return $parts;
-        } else {
-            $parts = $parts->get();
-        }
+        $parts = $this->planParts->savePlanParts($plan);
 
         /**
          * Calculate variables for the table
@@ -158,8 +130,6 @@ class PlanController extends Controller
         $number_of_actual_parts = ceil($number_of_parts / ($plan->save_faces * 2));
         $number_of_days = $plan->is_same ? $number_of_actual_parts * $plan->days : $number_of_actual_parts;
         $number_of_weeks = $plan->is_same ? $number_of_actual_parts : ceil($number_of_actual_parts / $plan->days);
-
-        // return $number_of_weeks;
 
         return view('print-save-plan', [
             'parts' => $parts,
@@ -180,40 +150,12 @@ class PlanController extends Controller
     }
     public function updateSavePlan(Request $request, SavePlan $plan)
     {
-        $request->validate([
-            'name' => 'required',
-            // folder has to be of type 0
-            'folder_id' => 'required', // 'folder_id' => 'required|exists:folders,id
-            'juz_text'  =>  'required',
-            'day_text'  =>  'required',
-            'face_text' =>  'required',
-            'direction' => 'required',
-            'juz'   => 'required',
-            'save_faces' => 'required',
-            'days'  => 'required',
-        ]);
-        if ($request->confirm_faces) {
-            $request->validate([
-                'confirm_faces' => 'required',
-            ]);
-            if ($request->confirm_faces < $request->save_faces) {
-                return redirect()->back()->withErrors('أوجه التثبيت يجب أن تكون أكبر من أو تساوي أوجه الحفظ');
-            }
+        $data = $this->validateSavePlan($request);
+        if ($data instanceof RedirectResponse) {
+            return $data;
         }
-        // return $request;
-        $plan->update([
-            'name'  => $request->name,
-            'folder_id' => $request->folder_id,
-            'juz_text'  => $request->juz_text,
-            'day_text'  => $request->day_text,
-            'face_text' => $request->face_text,
-            'direction' => $request->direction,
-            'juz'   => $request->juz,
-            'save_faces'    => $request->save_faces,
-            'confirm_faces' => $request->confirm_faces,
-            'days'  => $request->days,
-            'is_same'   => $request->is_same ?? 0,
-        ]);
+        $plan->update($data['attributes']);
+        $plan->juzs()->sync($data['juzs']);
         return redirect()->back()->withSuccess('تم تعديل الخطة بنجاح');
     }
     public function deleteSavePlan(SavePlan $plan)
@@ -221,6 +163,61 @@ class PlanController extends Controller
         $plan->delete();
         return redirect()->back()->withSuccess('تم حذف الخطة بنجاح');
     }
+
+    /**
+     * Validate a save plan request.
+     * Returns ['attributes' => [...], 'juzs' => [...]] or a redirect back with errors and input.
+     */
+    private function validateSavePlan(Request $request): array|RedirectResponse
+    {
+        $request->validate([
+            'name' => 'required',
+            'folder_id' => 'required',
+            'juz_text'  =>  'required',
+            'day_text'  =>  'required',
+            'face_text' =>  'required',
+            'direction' => 'required|in:0,1',
+            'juzs' => 'required|array|min:1',
+            'juzs.*' => 'integer|between:1,30|distinct',
+            'save_faces' => 'required',
+            'days'  => 'required',
+        ], [
+            'juzs.required' => 'اختر جزءًا واحدًا على الأقل',
+            'juzs.min' => 'اختر جزءًا واحدًا على الأقل',
+        ]);
+        if ($request->confirm_faces) {
+            if ($request->confirm_faces < $request->save_faces) {
+                return redirect()->back()->withErrors('أوجه التثبيت يجب أن تكون أكبر من أو تساوي أوجه الحفظ')->withInput();
+            }
+        }
+
+        $juzs = array_values(array_map('intval', $request->juzs));
+        $direction = (bool) $request->direction;
+
+        if (!$direction && $this->planParts->incompleteSurahsForReverse($juzs)) {
+            return redirect()->back()
+                ->withErrors('لا يمكن إنشاء خطة بالاتجاه من الناس إلى الفاتحة لأن الأجزاء المختارة لا تحتوي على سور كاملة')
+                ->withInput();
+        }
+
+        return [
+            'attributes' => [
+                'name'  => $request->name,
+                'folder_id' => $request->folder_id,
+                'juz_text'  => $request->juz_text,
+                'day_text'  => $request->day_text,
+                'face_text' => $request->face_text,
+                'direction' => $request->direction,
+                'juz'   => $this->planParts->firstJuzInPlanOrder($juzs, $direction),
+                'save_faces'    => $request->save_faces,
+                'confirm_faces' => $request->confirm_faces ?? 0,
+                'days'  => $request->days,
+                'is_same'   => $request->is_same ?? 0,
+            ],
+            'juzs' => $juzs,
+        ];
+    }
+
     // Review plans
     public function reviewPlans($folder_id)
     {

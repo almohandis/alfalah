@@ -47,6 +47,37 @@ function seedQuran(): void
     test()->seed([\Database\Seeders\PartSeeder::class, \Database\Seeders\JuzSeeder::class]);
 }
 
+function payload(\App\Models\Folder $folder, array $overrides = []): array
+{
+    return array_merge([
+        'name' => 'خطة اختبار',
+        'folder_id' => $folder->id,
+        'juz_text' => 'الجزء',
+        'day_text' => 'الأيام',
+        'face_text' => 'الأوجه',
+        'direction' => 1,
+        'juzs' => [30],
+        'save_faces' => 1,
+        'confirm_faces' => 0,
+        'days' => 5,
+    ], $overrides);
+}
+
+function reviewPayload(\App\Models\Folder $folder, array $overrides = []): array
+{
+    return array_merge([
+        'name' => 'مراجعة اختبار',
+        'folder_id' => $folder->id,
+        'juz_text' => 'الأجزاء',
+        'day_text' => 'الأيام',
+        'face_text' => 'الأوجه',
+        'type' => 0,
+        'juzs' => [30],
+        'review_faces' => 1,
+        'days' => 5,
+    ], $overrides);
+}
+
 function signIn(): \App\Models\User
 {
     $user = \App\Models\User::factory()->create();

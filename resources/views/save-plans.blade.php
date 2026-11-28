@@ -1,90 +1,76 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            خطط الحفظ، {{ $plans->folder }}
-        </h2>
-    </x-slot>
-    <style>
-        table,
-        th,
-        td {
-            border: 1px solid #504646;
-            text-align: center;
-            padding: 3px;
-        }
-    </style>
+    <x-page-header title="خطط الحفظ" :subtitle="'المجلد: ' . $plans->folder">
+        <x-slot name="actions">
+            <a href="{{ route('folders-save-plans') }}" class="btn-ghost">رجوع للمجلدات</a>
+            <a href="{{ route('add-save-plan') }}" class="btn-primary">+ إضافة خطة حفظ</a>
+        </x-slot>
+    </x-page-header>
 
-    <div class="flex mt-2">
-        @if ($errors->any())
-            <div class="bg-red-500 mx-auto my-0.5 rounded px-3 py-4">
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li class="text-white">{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-    </div>
-
-    @if (session('success'))
-        <div class="flex mt-2">
-            <div class="bg-green-900 mx-auto my-0.5 rounded px-3 py-4">
-                <p class="text-white">{{ session('success') }}</p>
-            </div>
+    @if ($plans->isNotEmpty())
+        {{-- Mobile: cards --}}
+        <div class="grid gap-4 md:hidden">
+            @foreach ($plans as $plan)
+                <article class="card p-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <h2 class="font-bold text-slate-900 dark:text-white">{{ $plan->name }}</h2>
+                        <span class="badge shrink-0 bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">{{ $plan->direction ? 'الفاتحة ← الناس' : 'الناس ← الفاتحة' }}</span>
+                    </div>
+                    <dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                        <div class="col-span-2"><dt class="text-slate-500 dark:text-slate-400">الأجزاء</dt><dd class="font-medium">{{ $plan->juzs->pluck('id')->sort()->implode('، ') }}</dd></div>
+                        <div><dt class="text-slate-500 dark:text-slate-400">أوجه الحفظ</dt><dd class="font-medium">{{ $plan->save_faces }}</dd></div>
+                        <div><dt class="text-slate-500 dark:text-slate-400">أوجه التثبيت</dt><dd class="font-medium">{{ $plan->confirm_faces }}</dd></div>
+                        <div><dt class="text-slate-500 dark:text-slate-400">أيام الأسبوع</dt><dd class="font-medium">{{ $plan->days }}</dd></div>
+                        <div><dt class="text-slate-500 dark:text-slate-400">تكرار المحفوظ</dt><dd class="font-medium">{{ $plan->is_same ? 'نعم' : 'لا' }}</dd></div>
+                    </dl>
+                    <x-plan-actions class="mt-4 border-t border-slate-100 pt-3 dark:border-slate-800"
+                        :print="route('print-save-plan', ['plan' => $plan->id])"
+                        :edit="route('edit-save-plan', ['plan' => $plan->id])"
+                        :delete="route('delete-save-plan', ['plan' => $plan->id])" />
+                </article>
+            @endforeach
         </div>
-    @endif
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900 dark:text-gray-100">
-                    @if ($plans->isNotEmpty())
-                        <table>
+        {{-- Desktop: table --}}
+        <div class="card hidden overflow-hidden md:block">
+            <div class="overflow-x-auto">
+                <table class="table-base">
+                    <thead>
+                        <tr>
+                            <th>م</th>
+                            <th>اسم الخطة</th>
+                            <th>اتجاه الحفظ</th>
+                            <th>الأجزاء</th>
+                            <th>أوجه الحفظ</th>
+                            <th>أوجه التثبيت</th>
+                            <th>أيام الأسبوع</th>
+                            <th>تكرار المحفوظ؟</th>
+                            <th class="text-end">إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($plans as $plan)
                             <tr>
-                                <th>م</th>
-                                <th>اسم الخطة</th>
-                                <th>اتجاه الحفظ</th>
-                                <th>رقم الجزء</th>
-                                <th>عدد أوجه الحفظ</th>
-                                <th>عدد أوجه التثبيت</th>
-                                <th>أيام الحفظ في الأسبوع</th>
-                                <th>تكرار المحفوظ؟</th>
-                                <th>تعديل</th>
-                                <th>طباعة</th>
-                                <th>حذف</th>
+                                <td class="text-slate-400">{{ $loop->iteration }}</td>
+                                <td class="font-bold text-slate-900 dark:text-white">{{ $plan->name }}</td>
+                                <td class="whitespace-nowrap">{{ $plan->direction ? 'من الفاتحة إلى الناس' : 'من الناس إلى الفاتحة' }}</td>
+                                <td>{{ $plan->juzs->pluck('id')->sort()->implode('، ') }}</td>
+                                <td>{{ $plan->save_faces }}</td>
+                                <td>{{ $plan->confirm_faces }}</td>
+                                <td>{{ $plan->days }}</td>
+                                <td>{{ $plan->is_same ? 'نعم' : 'لا' }}</td>
+                                <td>
+                                    <x-plan-actions class="justify-end"
+                                        :print="route('print-save-plan', ['plan' => $plan->id])"
+                                        :edit="route('edit-save-plan', ['plan' => $plan->id])"
+                                        :delete="route('delete-save-plan', ['plan' => $plan->id])" />
+                                </td>
                             </tr>
-                            @foreach ($plans as $plan)
-                                <tr>
-                                    <td>{{ $loop->iteration }}</td>
-                                    <td>{{ $plan->name }}</td>
-                                    <td>{{ $plan->direction ? 'من الفاتحة إلى الناس' : 'من الناس إلى الفاتحة' }}</td>
-                                    <td>{{ $plan->juz }}</td>
-                                    <td>{{ $plan->save_faces }}</td>
-                                    <td>{{ $plan->confirm_faces }}</td>
-                                    <td>{{ $plan->days }}</td>
-                                    <td>{{ $plan->is_same ? 'نعم' : 'لا' }}</td>
-                                    <td><a class="underline underline-offset-8 mx-2"
-                                            href="{{ route('edit-save-plan', ['plan' => $plan->id]) }}">تعديل</a></td>
-                                    <td><a class="underline underline-offset-8 mx-2"
-                                            href="{{ route('print-save-plan', ['plan' => $plan->id]) }}"
-                                            target="_blank">طباعة</a></td>
-                                    <td class="flex">
-                                        <form action="{{ route('delete-save-plan', ['plan' => $plan->id]) }}"
-                                            method="POST">
-                                            <input type="submit" class="bg-red-500 py-1 px-4 rounded mx-2"
-                                                style="background-color: #ef4444 !important; cursor: pointer"
-                                                value="حذف">
-                                            @csrf
-                                        </form>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </table>
-                    @else
-                        <div>لا توجد خطط قرآنية</div>
-                    @endif
-                </div>
+                        @endforeach
+                    </tbody>
+                </table>
             </div>
         </div>
-    </div>
+    @else
+        <x-empty-state message="لا توجد خطط قرآنية" :action="route('add-save-plan')" action-label="إضافة خطة حفظ" />
+    @endif
 </x-app-layout>
