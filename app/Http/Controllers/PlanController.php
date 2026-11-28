@@ -19,7 +19,7 @@ class PlanController extends Controller
     // Folders
     public function folders()
     {
-        $folders = Folder::get();
+        $folders = Folder::withCount(['savePlans', 'reviewPlans'])->get();
         return view('folders', [
             'folders'   => $folders,
         ]);
@@ -27,7 +27,7 @@ class PlanController extends Controller
     public function foldersSavePlans()
     {
         // whereHas('savePlans')->
-        $folders = Folder::where('type', 0)->get();
+        $folders = Folder::withCount('savePlans')->where('type', 0)->get();
 
         return view('folders-save-plans', [
             'folders'   => $folders,
@@ -36,7 +36,7 @@ class PlanController extends Controller
     public function foldersReviewPlans()
     {
         // whereHas('reviewPlans')->
-        $folders = Folder::where('type', 1)->get();
+        $folders = Folder::withCount('reviewPlans')->where('type', 1)->get();
 
         return view('folders-review-plans', [
             'folders'   => $folders,
@@ -72,9 +72,9 @@ class PlanController extends Controller
             'type'  => 'required',
         ]);
         if ($folder->type == 0 && $request->type == 1 && $folder->savePlans->count() > 0) {
-            return redirect()->back()->withErrors('لا يمكن تحويل المجلد من حفظ إلى مراجعة لأن هذا المجلد يحتوي على خطط حفظ');
+            return redirect()->back()->withErrors('لا يمكن تحويل المجلد من حفظ إلى مراجعة لأن هذا المجلد يحتوي على خطط حفظ')->withInput();
         } else if ($folder->type == 1 && $request->type == 0 && $folder->reviewPlans->count() > 0) {
-            return redirect()->back()->withErrors('لا يمكن تحويل المجلد من مراجعة إلى حفظ لأن هذا المجلد يحتوي على خطط مراجعة');
+            return redirect()->back()->withErrors('لا يمكن تحويل المجلد من مراجعة إلى حفظ لأن هذا المجلد يحتوي على خطط مراجعة')->withInput();
         }
         $folder->update([
             'name'  => $request->name,
