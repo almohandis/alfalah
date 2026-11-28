@@ -1,45 +1,29 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="ar" dir="rtl" class="dark">
 
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-
-    <title>دار الفلاح</title>
-
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
-
-    <style>
-        * {
-            direction: rtl;
-        }
-    </style>
-    <!-- Scripts -->
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('layouts.partials.head')
 </head>
 
-<body class="font-sans text-gray-900 antialiased">
-    <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-gray-100 dark:bg-gray-900">
-        <div>
-            <h1 style="color: white">دار الفلاح</h1>
+<body class="min-h-screen">
+    <div class="relative flex min-h-screen flex-col items-center justify-center px-4 py-10">
+        <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-72 bg-gradient-to-b from-brand-500/15 to-transparent dark:from-brand-500/10"></div>
+
+        <div class="absolute end-4 top-4">
+            <x-theme-toggle />
         </div>
-        <div class="flex mt-2">
-            @if ($errors->any())
-                <div class="bg-red-500 mx-auto my-0.5 rounded px-3 py-4">
-                    <ul>
-                        @foreach ($errors->all() as $error)
-                            <li class="text-white">{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
+
+        <div class="mb-6 flex flex-col items-center gap-3 text-center">
+            <img src="{{ asset('logo.jpg') }}" alt="شعار دار الفلاح" class="h-20 w-20 rounded-2xl object-cover shadow-md ring-1 ring-slate-200 dark:ring-slate-800">
+            <h1 class="text-2xl font-bold text-slate-900 dark:text-white">دار الفلاح</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400">نظام خطط الحفظ والمراجعة</p>
         </div>
-        <div
-            class="w-full sm:max-w-md mt-6 px-6 py-4 bg-white dark:bg-gray-800 shadow-md overflow-hidden sm:rounded-lg">
-            {{ $slot }}
+
+        <div class="w-full max-w-md space-y-4">
+            <x-flash />
+            <div class="card p-6 sm:p-8">
+                {{ $slot }}
+            </div>
         </div>
     </div>
 </body>
