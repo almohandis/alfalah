@@ -5,10 +5,13 @@
 - Over SFTP, download a copy of the current `app/` and `resources/views/` folders.
 
 ## 2. Database (phpMyAdmin → SQL tab)
+Do steps 2 and 3 back to back, ideally when staff aren't using the site.
+
 1. Open `database/sql/2026-11-28-surah-review-multi-juz-save.sql`.
-2. Paste **PART 1** and run it once.
-3. Check the table list for a table named `migrations`. Only if it exists, paste **PART 2** and run it once.
-4. Verify:
+2. Paste **PART 0** (read-only checks) and run it. The first query must return no rows, and the second must show `InnoDB` for all three tables. If either check fails, stop and don't continue.
+3. Paste **PART 1** and run it once. If it fails partway, follow the recovery note at the top of the file.
+4. Check the table list for a table named `migrations`. Only if it exists, paste **PART 2** and run it once.
+5. Verify:
    - `review_plans` has a `type` column.
    - The tables `review_plan_surah` and `juz_save_plan` exist.
    - `juz_save_plan` has one row per save plan.
@@ -78,6 +81,8 @@ resources/views/components/text-input.blade.php
 Optional: `database/migrations/3_*.php` (three files). The live site doesn't use them, but they keep the server's copy of the project complete.
 
 Do **not** upload `.env`, `vendor/`, `node_modules/`, `public/build/`, `tests/` or `docs/`.
+
+**Right after the upload:** paste **PART 3** (catch-up) of the SQL file and run it. It copies any save plan the old site created between PART 1 and the upload. It is safe to run more than once.
 
 If pages show the old design after uploading, delete the files inside `storage/framework/views/` (compiled Blade cache) on the server. Don't delete the folder itself.
 

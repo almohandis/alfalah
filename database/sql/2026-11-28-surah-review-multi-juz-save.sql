@@ -4,9 +4,32 @@
 --
 -- How to run (phpMyAdmin):
 --   1. Export a backup of the database first.          (خذ نسخة احتياطية أولاً)
---   2. Select the database, open the "SQL" tab, paste PART 1, click "Go".
---   3. Only if the database has a table named `migrations`, run PART 2.
---   Run each part ONCE.                                  (شغّل كل جزء مرة واحدة فقط)
+--   2. Run PART 0 (checks). Both results must be as described, otherwise stop.
+--   3. Select the database, open the "SQL" tab, paste PART 1, click "Go".
+--   4. Only if the database has a table named `migrations`, run PART 2.
+--   5. Upload the new files right away, then run PART 3 (catch-up).
+--   Run parts 1 and 2 ONCE.                              (شغّل الجزأين ١ و٢ مرة واحدة فقط)
+--
+-- If PART 1 fails halfway (recovery):                    (إذا فشل الجزء الأول في المنتصف)
+--   Run only the lines that apply, then fix the cause and run PART 1 again:
+--     DROP TABLE IF EXISTS `juz_save_plan`;
+--     DROP TABLE IF EXISTS `review_plan_surah`;
+--     ALTER TABLE `review_plans` DROP COLUMN `type`;     -- only if the column was created
+-- =====================================================================
+
+
+-- =====================================================================
+-- PART 0 (CHECKS, read-only) — الجزء صفر (فحص فقط، لا يغيّر شيئًا)
+-- =====================================================================
+
+-- Must return NO rows (every save plan's Juz exists in `juzs`).
+-- يجب ألا تظهر أي نتائج
+SELECT `id`, `juz` FROM `save_plans` WHERE `juz` NOT IN (SELECT `id` FROM `juzs`);
+
+-- Every row must show ENGINE = InnoDB (needed for the new foreign keys).
+-- يجب أن يكون المحرك InnoDB لكل الجداول
+SELECT `TABLE_NAME`, `ENGINE` FROM `information_schema`.`TABLES`
+WHERE `TABLE_SCHEMA` = DATABASE() AND `TABLE_NAME` IN ('review_plans', 'save_plans', 'juzs');
 -- =====================================================================
 
 
@@ -70,3 +93,14 @@ FROM (
     UNION ALL SELECT '3_create_review_plan_surah_table'
 ) AS m
 CROSS JOIN (SELECT COALESCE(MAX(`batch`), 0) + 1 AS `next_batch` FROM `migrations`) AS b;
+
+
+-- =====================================================================
+-- PART 3 (CATCH-UP, run right after uploading the new files) — الجزء الثالث
+-- Copies any save plan created by the old site between PART 1 and the upload.
+-- Safe to run more than once.                            (آمن للتشغيل أكثر من مرة)
+-- =====================================================================
+
+INSERT INTO `juz_save_plan` (`save_plan_id`, `juz_id`, `created_at`, `updated_at`)
+SELECT `id`, `juz`, NOW(), NOW() FROM `save_plans`
+WHERE `id` NOT IN (SELECT `save_plan_id` FROM `juz_save_plan`);

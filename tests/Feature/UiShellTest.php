@@ -53,3 +53,11 @@ it('renders login and profile pages in the new shell', function () {
         ->assertSee('الملف الشخصي')
         ->assertDontSee('bg-gray-800', false);
 });
+
+it('preselects the stored folder type on the edit form and save on the add form', function () {
+    signIn();
+    $folder = \App\Models\Folder::factory()->review()->create();
+
+    expect($this->get(route('edit-folder', $folder))->getContent())->toMatch('/name="type" value="1"[^>]*checked/');
+    expect($this->get(route('add-folder'))->getContent())->toMatch('/name="type" value="0"[^>]*checked/');
+});

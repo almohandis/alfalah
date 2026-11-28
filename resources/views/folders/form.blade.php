@@ -17,7 +17,7 @@
                 <div class="grid grid-cols-2 gap-3">
                     @foreach (['0' => ['حفظ', 'يحتوي على خطط الحفظ'], '1' => ['مراجعة', 'يحتوي على خطط المراجعة']] as $value => [$label, $desc])
                         <label class="flex cursor-pointer flex-col gap-1 rounded-xl border border-slate-200 p-4 transition hover:border-brand-400 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500 dark:border-slate-700 dark:has-[:checked]:border-brand-500 dark:has-[:checked]:bg-brand-950/50">
-                            <input type="radio" name="type" value="{{ $value }}" class="sr-only" @checked($type === $value) required>
+                            <input type="radio" name="type" value="{{ $value }}" class="sr-only" @checked($type === (string) $value) required>
                             <span class="font-bold">{{ $label }}</span>
                             <span class="text-xs text-slate-500 dark:text-slate-400">{{ $desc }}</span>
                         </label>

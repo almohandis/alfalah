@@ -14,7 +14,14 @@
 <div x-data="{
         selected: @js($selected),
         query: '',
-        matches(label) { return this.query.trim() === '' || label.includes(this.query.trim()); },
+        normalize(text) {
+            return text.replace(/[ً-ْٰـ]/g, '')
+                .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim();
+        },
+        matches(label) {
+            const q = this.normalize(this.query);
+            return q === '' || this.normalize(label).includes(q);
+        },
         selectVisible() {
             this.$refs.grid.querySelectorAll('input[type=checkbox]').forEach((box) => {
                 if (this.matches(box.dataset.label) && !this.selected.includes(box.value)) this.selected.push(box.value);
